@@ -1,0 +1,288 @@
+# iActiveRecord for iOS. Only SQLite. Only Hardcore.
+
+# Installation  
+
+    git clone git@github.com:AlexDenisov/iActiveRecord.git
+
+Open with XCode and build Build_Framework target.  
+The ActiveRecord.framework will be in ~/Products/, this path can be changed in the shell-script on the settings tab of target.  
+
+Open settings of your project and add ActiveRecord.framework and sqlite3.0.dylib under Link Binary Wth Libraries.  
+
+# Usage
+
+To create the model you should to inherit from ActiveRecord class.  
+Framework will create a table based on the classes inherit ActiveRecord when you run app first time.  
+
+So based on this code
+
+    #import <ActiveRecord/ActiveRecord.h>
+
+    @interface User : ActiveRecord
+
+    @property (nonatomic, retain) NSString *name;
+
+    @end
+
+will be created table 'aruser' which includes field 'name'
+
+Prefix 'ar' added to get rid of problems with built-in sqlite commands.  
+Now the similar problem exists with the names of the fields. Therefore, try to avoid names which uses as an internal sqlite commands.  
+Later, this problem will be solved.  
+
+After describing the model you can begin.
+
+    User *user = [User newRecord];
+    user.name = @"Alex";
+    [user save];
+
+    NSArray *users = [User allRecords];
+    User *userForRemove = [users first];
+    [userForRemove dropRecord];
+
+This code create, retrieves a list and delete the model.
+
+# Ignoring some fields
+
+What about the properties that should not be stored in a database?  
+Just ignore them.
+
+    @implementation User
+    ...
+    @synthesize ignoredProperty;
+    ...
+    ignore_fields_do(
+        ignore_field(ignoredProperty)
+    )
+    ...
+    @end
+
+All these properties will be ignored when creating a table
+
+# Validation
+
+At the moment there are two types of validations: presence and uniqueness.  
+They are described in the implementation.  
+We do not need to initiate the validation process for all models, so models which use the validation must implement the protocol.  
+    
+    // User.h
+    @interface User : ActiveRecord
+        <ARValidatableProtocol>
+    ...
+    @property (nonatomic, copy) NSString *name;
+    ...
+    @end
+    // User.m
+    @implementation User
+    ...
+    validation_do(
+        validate_uniqueness_of(name)
+        validate_presence_of(name)
+    )
+    ...
+    @end
+
+Validation errors
+
+    User *user = [User newRecord];
+    if(![user isValid]){
+        NSArray *errors = [user errorMessages];
+        //  do something
+    }
+
+or
+
+    User *user = [User newRecord];
+    if(![user save]){
+        NSArray *errors = [user errorMessages];
+        //  do something
+    }
+
+# Relationships
+
+## HasMany <-> BelongsTo
+    
+    // User.h
+    @interface User : ActiveRecord
+    ...
+    @property (nonatomic, retain) NSNumber *groupId;
+    ...
+    belongs_to_dec(Group, group)
+    ...
+    @end
+    // User.m
+    @implementation User
+    ...
+    @synthesize groupId;
+    ...
+    belonsg_to_imp(Group, group)
+    ...
+    @end
+
+belongs_to_dec and belongs_to_imp takes two parameters: the model name and accessor's name.  
+
+The main thing to remember to describe the field of communication, it must match the name of the model and begin with downcase letters.  
+
+Model           Field
+Group           groupId
+User            userId
+ContentManager  contentManagerId
+
+## Describe reverse relationship
+
+    // Group.h
+    @interface Group : ActiveRecord
+    ...
+    has_many_dec(User, users)
+    ...
+    @end
+    // Group.m
+    @implementation Group
+    ...
+    has_many_imp(User, users)
+    ...
+    @end
+
+The same as above: model name and accessor.  
+
+To add model you can use methods that match this pattern:  
+
+    add##ModelName:(ActiveRecord *)aRecord;
+
+At the moment it works correctly only if both models are saved, otherwise they have no id and communication is not possible.  
+TODO: Removing not implemented yet.  
+
+## HasManyThrough
+
+To describe this relationship, you need to create another model
+    
+    // User.h
+    @interface User : ActiveRecord
+    ...
+    has_many_through_dec(Project, UserProjectRelationship, projects)
+    ...
+    @end
+    // User.m
+    @implementation User
+    ...
+    has_many_through_imp(Project, UserProjectRelationship, projects)
+    ...
+    @end
+    
+    // Project.h
+    @interface Project : ActiveRecord
+    ...
+    has_many_through_dec(User, UserProjectRelationship, users)
+    ...
+    @end
+    // Project.m
+    @implementation Project
+    ...
+    has_many_through_imp(User, UserProjectRelationship, users)
+    ...
+    @end
+
+Relationship model
+
+    // UserProjectRelationship.h
+    @interface UserProjectRelationship : ActiveRecord
+    @property (nonatomic, retain) NSNumber *userId;
+    @property (nonatomic, retain) NSNumber *projectId;
+    @end
+    // UserProjectRelationship.m
+    @implementation UserProjectRelationship
+    @synthesize userId;
+    @synthesize projectId;
+    @end
+
+HasManyThrough has the same flaws that HasMany.
+
+# Requests and filters
+
+The framework allows to obtain a list of records using different filters, all requests are lazy, ie, run only on demand.  
+A simple example of obtaining a limited number of records.  
+
+    NSArray *users = [[[User lazyFetcher] limit:5] fetchRecords];
+
+All filters returns an instance of ARLazyFetcher, which allows you to write queries in a single row
+
+    NSArray *users = [[[[User lazyFetcher] offset:5] limit:2] fetchRecords];
+
+The fetchRecords method initiates sql-query to the database on the basis of all applied filters.
+
+    ARLazyFetcher *fetcher = [[[User lazyFetcher] offset:2] limit:10];
+    [fetcher whereField:@"name"
+           equalToValue:@"Alex"];
+    NSArray *users = [fetcher fetchRecords];
+
+There are several options for where methods:
+
+    - (ARLazyFetcher *)whereField:(NSString *)aField equalToValue:(id)aValue;
+    - (ARLazyFetcher *)whereField:(NSString *)aField notEqualToValue:(id)aValue;
+    - (ARLazyFetcher *)whereField:(NSString *)aField in:(NSArray *)aValues;
+    - (ARLazyFetcher *)whereField:(NSString *)aField notIn:(NSArray *)aValues;
+
+In addition, you can use multiple filters at once, linking them logical operators OR or AND
+    
+    NSNumber *num = [NSNumber numberWithInt:42];
+    ARWhereStatement *nameStatement = [ARWhereStatement whereField:@"name" equalToValue:@"Alex"];
+    ARWhereStatement *idStatement = [ARWhereStatement whereField:@"id" equalToValue:num];
+
+    ARWhereStatement *finalStatement = [ARWhereStatement concatenateStatement:nameStatement
+                                                                withStatement:idStatement
+                                                          useLogicalOperation:ARLogicalOr];
+    ARLazyFetcher *fetcher = [User lazyFetcher];
+    [fetcher setWhereStatement:finalStatement];
+    NSArray *records = [fetcher fetchRecords];
+
+You can also concatenate with finalStatement some "complex" or a simple filter.  
+
+Relationship HasManyThrough is already use the 'where' filter, so if you want to add more, you should use some like this code:  
+
+    User *user = [[User allRecords] first];
+    ARLazyFetcher *fetcher = [user projects];
+    ARWhereStatement *currentStmt = [fetcher whereStatement];
+    ARWhereStatement *newStatement = [ARWhereStatement whereField:@"name"
+                                                  notEqualToValue:@"Alex"];
+    ARWhereStatement *finalStmt = [ARWhereStatement concatenateStatement:currentStmt
+                                                           withStatement:newStatement
+                                                     useLogicalOperation:ARLogicalAnd];
+    [fetcher setWhereStatement:finalStmt];
+    NSArray *projects = [fetcher fetchRecords];
+
+
+# Fetch only needed fields
+
+    - (ARLazyFetcher *)only:(NSString *)aFirstParam, ...;
+    - (ARLazyFetcher *)except:(NSString *)aFirstParam, ...;
+
+    ARLazyFetcher *fetcher = [[User lazyFetcher] only:@"name", @"id", nil];
+    NSArray *users = [fetcher fetchRecords];
+
+# Sorting
+
+    - (ARLazyFetcher *)orderBy:(NSString *)aField ascending:(BOOL)isAscending;
+    - (ARLazyFetcher *)orderBy:(NSString *)aField;// ASC by default
+
+    ARLazyFetcher *fetcher = [[[User lazyFetcher] offset:2] limit:10];
+    [[fetcher whereField:@"name"
+           equalToValue:@"Alex"] orderBy:@"name"];
+    NSArray *users = [fetcher fetchRecords];
+
+# Join
+
+The framework supports the use of joins
+
+    - (ARLazyFetcher *)join:(Class)aJoinRecord
+                    useJoin:(ARJoinType)aJoinType
+                    onField:(NSString *)aFirstField
+                   andField:(NSString *)aSecondField;
+
+aJoinRecord - a model for which we use join  
+aJoinType - type of join,  may be several options  
+* ARJoinLeft  
+* ARJoinRight  
+* ARJoinInner  
+* ARJoinOuter  
+aFirstField - a field on which the current model will be join  
+aSecondField - a field on which the aJoinModel will be join  
