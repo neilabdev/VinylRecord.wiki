@@ -1,5 +1,3 @@
-# iActiveRecord for iOS. Only SQLite. Only Hardcore.
-
 # Installation  
 
     git clone git@github.com:AlexDenisov/iActiveRecord.git
