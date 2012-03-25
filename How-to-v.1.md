@@ -163,10 +163,9 @@ belongs_to_dec and belongs_to_imp takes two parameters: the model name and acces
 
 The main thing to remember to describe the field of communication, it must match the name of the model and begin with downcase letters.  
 
-Model           Field
-Group           groupId
-User            userId
-ContentManager  contentManagerId
+Group      <->     groupId  
+User       <->     userId  
+ContentManager <->  contentManagerId  
 
 ## Describe reverse relationship
 
@@ -190,7 +189,6 @@ To add model you can use methods that match this pattern:
     add##ModelName:(ActiveRecord *)aRecord;
 
 At the moment it works correctly only if both models are saved, otherwise they have no id and communication is not possible.  
-TODO: Removing not implemented yet.  
 
 ## HasManyThrough
 
