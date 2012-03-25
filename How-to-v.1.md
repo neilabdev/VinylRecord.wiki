@@ -44,10 +44,10 @@ This code create, retrieves a list and delete the model.
 
 # Data types
 
-NSDecimalNumber - real
-NSNumber - integer
-NSString - text
-NSData - blob
+NSDecimalNumber - real  
+NSNumber - integer  
+NSString - text  
+NSData - blob  
 
 ## Store custom types as fields
 
