@@ -42,6 +42,41 @@ After describing the model you can begin.
 
 This code create, retrieves a list and delete the model.
 
+# Data types
+
+NSDecimalNumber - real
+NSNumber - integer
+NSString - text
+NSData - blob
+
+## Store custom types as fields
+
+All properties should implement three methods
+
+    + (const char *)sqlType;
+    + (id)fromSql:(NSString *)sqlData;
+    - (NSString *)toSql;
+
+SQL representation (toSql) of BLOB and TEXT should be quoted.
+
+    @implementation NSString (sqlRepresentation)
+
+    + (id)fromSql:(NSString *)sqlData{
+        return sqlData;
+    }
+
+    - (NSString *)toSql {
+        return [NSString stringWithFormat:@"'%@'", self];
+    }
+
+    + (const char *)sqlType {
+        return "text";
+    }
+
+    @end
+
+
+
 # Ignoring some fields
 
 What about the properties that should not be stored in a database?  
