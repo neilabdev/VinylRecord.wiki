@@ -24,11 +24,7 @@ So based on this code
 
     @end
 
-will be created table 'aruser' which includes field 'name'
-
-Prefix 'ar' added to get rid of problems with built-in sqlite commands.  
-Now the similar problem exists with the names of the fields. Therefore, try to avoid names which uses as an internal sqlite commands.  
-Later, this problem will be solved.  
+will be created table 'user' which includes field 'name' 
 
 After describing the model you can begin.
 
@@ -281,6 +277,7 @@ Relationship HasManyThrough is already use the 'where' filter, so if you want to
     ARLazyFetcher *fetcher = [user projects];
     ARWhereStatement *currentStmt = [fetcher whereStatement];
     ARWhereStatement *newStatement = [ARWhereStatement whereField:@"name"
+                                                         ofRecord:[user class]
                                                   notEqualToValue:@"Alex"];
     ARWhereStatement *finalStmt = [ARWhereStatement concatenateStatement:currentStmt
                                                            withStatement:newStatement
