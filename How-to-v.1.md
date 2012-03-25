@@ -7,7 +7,7 @@
 Open with XCode and build Build_Framework target.  
 The ActiveRecord.framework will be in ~/Products/, this path can be changed in the shell-script on the settings tab of target.  
 
-Open settings of your project and add ActiveRecord.framework and sqlite3.0.dylib under Link Binary Wth Libraries.  
+Open settings of your project and add ActiveRecord.framework and sqlite3.0.dylib under Link Binary With Libraries.  
 
 # Usage
 
