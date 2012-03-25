@@ -58,16 +58,16 @@ All properties should implement ARRepresentationProtocol
 
     @end
 
-SQL representation (toSql) of BLOB and TEXT should be quoted.
+There is simple example.
 
     @implementation NSString (sqlRepresentation)
 
-    + (id)fromSql:(NSString *)sqlData{
+    + (ActiveRecord *)fromSql:(NSString *)sqlData{
         return sqlData;
     }
 
     - (NSString *)toSql {
-        return [NSString stringWithFormat:@"'%@'", self];
+        return self;
     }
 
     + (const char *)sqlType {
