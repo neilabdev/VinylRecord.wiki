@@ -51,11 +51,16 @@ NSData - blob
 
 ## Store custom types as fields
 
-All properties should implement three methods
+All properties should implement ARRepresentationProtocol
 
+    @protocol ARRepresentationProtocol
+
+    @required
     + (const char *)sqlType;
-    + (id)fromSql:(NSString *)sqlData;
     - (NSString *)toSql;
+    + (id)fromSql:(NSString *)sqlData;
+
+    @end
 
 SQL representation (toSql) of BLOB and TEXT should be quoted.
 
