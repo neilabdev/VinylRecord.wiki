@@ -5,14 +5,13 @@
     git clone git@github.com:AlexDenisov/iActiveRecord.git
 
 Open with XCode and build Build_Framework target.  
-The ActiveRecord.framework will be in ~/Products/, this path can be changed in the shell-script on the settings tab of target.  
-
-Open settings of your project and add ActiveRecord.framework and sqlite3.0.dylib under Link Binary With Libraries.  
+The ActiveRecord.framework will be located in ~/Products/, this path can be changed in the shell-script in the Settings tab of target.  
+Open your project Settings and add ActiveRecord.framework and sqlite3.0.dylib to Link Binary With Libraries section.  
 
 # Usage
 
-To create the model you should to inherit from ActiveRecord class.  
-Framework will create a table based on the classes inherit ActiveRecord when you run app first time.  
+To create the model you should inherit your model class from ActiveRecord class.  
+Framework will automatically create a database table using the classes inherited from ActiveRecord when you run app first time.
 
 So based on this code
 
@@ -24,9 +23,9 @@ So based on this code
 
     @end
 
-will be created table 'user' which includes field 'name' 
+table 'user' will be created. It will contain 'name' field.  
 
-After describing the model you can begin.
+After describing the model you can start using the framework:
 
     User *user = [User newRecord];
     user.name = @"Alex";
@@ -36,7 +35,7 @@ After describing the model you can begin.
     User *userForRemove = [users first];
     [userForRemove dropRecord];
 
-This code create, retrieves a list and delete the model.
+This code creates, retrieves a list and deletes the model.
 
 # Data types
 
@@ -47,7 +46,7 @@ NSData - blob
 
 ## Store custom types as fields
 
-All properties should implement ARRepresentationProtocol
+All custom property types should implement ARRepresentationProtocol:
 
     @protocol ARRepresentationProtocol
 
@@ -58,7 +57,7 @@ All properties should implement ARRepresentationProtocol
 
     @end
 
-There is simple example.
+This is a simple example:
 
     @implementation NSString (sqlRepresentation)
 
@@ -81,7 +80,7 @@ There is simple example.
 # Ignoring some fields
 
 What about the properties that should not be stored in a database?  
-Just ignore them.
+Just ignore them:
 
     @implementation User
     ...
@@ -93,13 +92,13 @@ Just ignore them.
     ...
     @end
 
-All these properties will be ignored when creating a table
+All these properties will be ignored during the database table creation.
 
 # Validation
 
-At the moment there are two types of validations: presence and uniqueness.  
+At the moment there are two types of validations: presence and uniqueness.
 They are described in the implementation.  
-We do not need to initiate the validation process for all models, so models which use the validation must implement the protocol.  
+We do not need to initiate the validation process for all models, so models which use the validation must implement the protocol. 
     
     // User.h
     @interface User : ActiveRecord
@@ -155,9 +154,9 @@ or
     ...
     @end
 
-belongs_to_dec and belongs_to_imp takes two parameters: the model name and accessor's name.  
+belongs_to_dec and belongs_to_imp take two parameters: the model name and accessor's name.  
 
-The main thing to remember to describe the field of communication, it must match the name of the model and begin with downcase letters.  
+The main thing to remember when describe the field of relationship, it must match the name of the model and begin with lowercased letters.
 
 Group      <->     groupId  
 User       <->     userId  
@@ -180,11 +179,11 @@ ContentManager <->  contentManagerId
 
 The same as above: model name and accessor.  
 
-To add model you can use methods that match this pattern:  
+In order to add model you can use methods that match this pattern:  
 
     add##ModelName:(ActiveRecord *)aRecord;
 
-At the moment it works correctly only if both models are saved, otherwise they have no id and communication is not possible.  
+At the moment it works correctly only if both models are saved, otherwise they have no id and relationship is not possible.
 
 ## HasManyThrough
 
@@ -229,34 +228,34 @@ Relationship model
     @synthesize projectId;
     @end
 
-HasManyThrough has the same flaws that HasMany.
+HasManyThrough has the same gaps as HasMany.
 
 # Requests and filters
 
-The framework allows to obtain a list of records using different filters, all requests are lazy, ie, run only on demand.  
-A simple example of obtaining a limited number of records.  
+The framework allows to obtain a list of records using different filters, all requests are lazy, i.e., being run only on demand.
+A simple example of obtaining a limited number of records:  
 
     NSArray *users = [[[User lazyFetcher] limit:5] fetchRecords];
 
-All filters returns an instance of ARLazyFetcher, which allows you to write queries in a single row
+All filters returns an instance of ARLazyFetcher, which allows you to write queries in a single row:
 
     NSArray *users = [[[[User lazyFetcher] offset:5] limit:2] fetchRecords];
 
-The fetchRecords method initiates sql-query to the database on the basis of all applied filters.
+The fetchRecords method initiates sql-query to the database on the basis of all applied filters:
 
     ARLazyFetcher *fetcher = [[[User lazyFetcher] offset:2] limit:10];
     [fetcher whereField:@"name"
            equalToValue:@"Alex"];
     NSArray *users = [fetcher fetchRecords];
 
-There are several options for where methods:
+There are several options for 'where' methods:
 
     - (ARLazyFetcher *)whereField:(NSString *)aField equalToValue:(id)aValue;
     - (ARLazyFetcher *)whereField:(NSString *)aField notEqualToValue:(id)aValue;
     - (ARLazyFetcher *)whereField:(NSString *)aField in:(NSArray *)aValues;
     - (ARLazyFetcher *)whereField:(NSString *)aField notIn:(NSArray *)aValues;
 
-In addition, you can use multiple filters at once, linking them logical operators OR or AND
+In addition, you can use multiple filters at once, linking them with logical operators OR or AND
     
     NSNumber *num = [NSNumber numberWithInt:42];
     ARWhereStatement *nameStatement = [ARWhereStatement whereField:@"name" equalToValue:@"Alex"];
@@ -269,9 +268,9 @@ In addition, you can use multiple filters at once, linking them logical operator
     [fetcher setWhereStatement:finalStatement];
     NSArray *records = [fetcher fetchRecords];
 
-You can also concatenate with finalStatement some "complex" or a simple filter.  
+You can also concatenate with finalStatement some "complex" or a simple filter. 
 
-Relationship HasManyThrough is already use the 'where' filter, so if you want to add more, you should use some like this code:  
+Relationship HasManyThrough is already use the 'where' filter, so if you want to add more, you should use code like this:
 
     User *user = [[User allRecords] first];
     ARLazyFetcher *fetcher = [user projects];
@@ -306,7 +305,7 @@ Relationship HasManyThrough is already use the 'where' filter, so if you want to
 
 # Join
 
-The framework supports the use of joins
+The framework supports the use of joins:
 
     - (ARLazyFetcher *)join:(Class)aJoinRecord
                     useJoin:(ARJoinType)aJoinType
@@ -324,12 +323,11 @@ aSecondField - a field on which the aJoinModel will be join
 
 # Storage
 
-By default database file has name 'database' and store in CachesDirectory, but you can change it by calling at start of application
+By default database file has name 'database' and being stored in CachesDirectory, but you can change this by a call at the start of application:
 
     [ActiveRecord registerDatabaseName:@"some-name"
                           useDirectory:ARStorageDocuments];
 
 # Tests
 
-If you want another database for tests you need to add UNIT_TEST=1 to Preprocessor Macros.
-After that new database will be named with suffix '-test'
+If you want another database for tests you need to add UNIT_TEST=1 to Preprocessor Macros. After that new database will be named with suffix '-test'.
