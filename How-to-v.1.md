@@ -321,3 +321,15 @@ aJoinType - type of join,  may be several options
 * ARJoinOuter  
 aFirstField - a field on which the current model will be join  
 aSecondField - a field on which the aJoinModel will be join  
+
+# Storage
+
+By default database file has name 'database' and store in CachesDirectory, but you can change it by calling at start of application
+
+    [ActiveRecord registerDatabaseName:@"some-name"
+                          useDirectory:ARStorageDocuments];
+
+# Tests
+
+If you want another database for tests you need to add UNIT_TEST=1 to Preprocessor Macros.
+After that new database will be named with suffix '-test'
