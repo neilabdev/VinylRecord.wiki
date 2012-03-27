@@ -135,6 +135,8 @@ or
 
 # Relationships
 
+Relationships support "ON DELETE" dependencies: ARDependencyDestroy and ARDependencyNullify
+
 ## HasMany <-> BelongsTo
     
     // User.h
@@ -142,7 +144,7 @@ or
     ...
     @property (nonatomic, retain) NSNumber *groupId;
     ...
-    belongs_to_dec(Group, group)
+    belongs_to_dec(Group, group, ARDependencyDestroy)
     ...
     @end
     // User.m
@@ -150,7 +152,7 @@ or
     ...
     @synthesize groupId;
     ...
-    belonsg_to_imp(Group, group)
+    belonsg_to_imp(Group, group, ARDependencyDestroy)
     ...
     @end
 
@@ -167,21 +169,22 @@ ContentManager <->  contentManagerId
     // Group.h
     @interface Group : ActiveRecord
     ...
-    has_many_dec(User, users)
+    has_many_dec(User, users, ARDependencyDestroy)
     ...
     @end
     // Group.m
     @implementation Group
     ...
-    has_many_imp(User, users)
+    has_many_imp(User, users, ARDependencyDestroy)
     ...
     @end
 
 The same as above: model name and accessor.  
 
-In order to add model you can use methods that match this pattern:  
+In order to add or remove model you can use methods that match this pattern:  
 
     add##ModelName:(ActiveRecord *)aRecord;
+    remove##ModelName:(ActiveRecord *)aRecord;
 
 At the moment it works correctly only if both models are saved, otherwise they have no id and relationship is not possible.
 
@@ -192,26 +195,26 @@ To describe this relationship, you need to create another model
     // User.h
     @interface User : ActiveRecord
     ...
-    has_many_through_dec(Project, UserProjectRelationship, projects)
+    has_many_through_dec(Project, UserProjectRelationship, projects, ARDependencyNullify)
     ...
     @end
     // User.m
     @implementation User
     ...
-    has_many_through_imp(Project, UserProjectRelationship, projects)
+    has_many_through_imp(Project, UserProjectRelationship, projects, ARDependencyNullify)
     ...
     @end
     
     // Project.h
     @interface Project : ActiveRecord
     ...
-    has_many_through_dec(User, UserProjectRelationship, users)
+    has_many_through_dec(User, UserProjectRelationship, users, ARDependencyDestroy)
     ...
     @end
     // Project.m
     @implementation Project
     ...
-    has_many_through_imp(User, UserProjectRelationship, users)
+    has_many_through_imp(User, UserProjectRelationship, users, ARDependencyDestroy)
     ...
     @end
 
