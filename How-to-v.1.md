@@ -15,13 +15,15 @@ Or if you use [CocoaPods](http://cocoapods.org/)
     dependency 'iActiveRecord', '1.0.0'
     ...
 
-and you should use
+After running
 
-    #import "ActiveRecord.h"
+    pod install your_project
 
-instead
+you should add preprocessor_macros for pods
 
-    #import <ActiveRecord/ActiveRecord.h>
+    SQLITE_CORE SQLITE_ENABLE_UNICODE
+
+it is necessary to support unicode.
 
 # Usage
 
@@ -51,6 +53,14 @@ After describing the model you can start using the framework:
     [userForRemove dropRecord];
 
 This code creates, retrieves a list and deletes the model.
+
+Note: If you are using CocoaPods, you must include the headers so
+
+    #import "ActiveRecord.h"
+
+instead
+
+    #import <ActiveRecord/ActiveRecord.h>
 
 # Data types
 
