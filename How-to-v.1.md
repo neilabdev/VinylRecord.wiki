@@ -185,6 +185,23 @@ If you don't need migrations, you should disable them at start of application
         ...
     }
 
+# Transactions
+
+Simple syntax for transactions
+    
+    [ActiveRecord transaction:^{
+        User *alex = [User newRecord];
+        alex.name = @"Alex";
+        [alex save];
+    }];
+
+    [ActiveRecord transaction:^{
+        User *alex = [User newRecord];
+        alex.name = @"Alex";
+        [alex save];
+        rollback
+    }];
+
 # Relationships
 
 Relationships support "ON DELETE" dependencies: ARDependencyDestroy and ARDependencyNullify
