@@ -17,7 +17,7 @@ Or if you use [CocoaPods](http://cocoapods.org/)
 
 and you should use
 
-    #import "ActiveRecord"
+    #import "ActiveRecord.h"
 
 instead
 
