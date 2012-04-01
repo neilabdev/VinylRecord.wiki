@@ -176,7 +176,7 @@ or
 
 ActiveRecord supports simple migrations: you can add new record or new property. 
 Framework will create new table or add new column to already existing table, without loss of data.
-If you don't need migrations, you should add this at start of application
+If you don't need migrations, you should disable them at start of application
 
     - (BOOL)application:(UIApplication *)application 
     didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
