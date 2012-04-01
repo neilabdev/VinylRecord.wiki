@@ -15,16 +15,6 @@ Or if you use [CocoaPods](http://cocoapods.org/)
     dependency 'iActiveRecord', '1.0.0'
     ...
 
-After running
-
-    pod install your_project
-
-you should add preprocessor_macros for pods
-
-    SQLITE_CORE SQLITE_ENABLE_UNICODE
-
-it is necessary to support unicode.
-
 # Usage
 
 To create the model you should inherit your model class from ActiveRecord class.  
