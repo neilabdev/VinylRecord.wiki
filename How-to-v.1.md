@@ -43,6 +43,7 @@ NSDecimalNumber - real
 NSNumber - integer  
 NSString - text  
 NSData - blob  
+NSDate - date (real)
 
 ## Store custom types as fields
 
@@ -96,8 +97,7 @@ All these properties will be ignored during the database table creation.
 
 # Validation
 
-At the moment there are two types of validations: presence and uniqueness.
-They are described in the implementation.  
+Validations are described in the implementation.  
 We do not need to initiate the validation process for all models, so models which use the validation must implement the protocol. 
     
     // User.h
@@ -115,6 +115,34 @@ We do not need to initiate the validation process for all models, so models whic
         validate_presence_of(name)
     )
     ...
+    @end
+
+At the moment there are two types of validations: presence and uniqueness, but you can use your own validators.  
+Just describe new class and implement ARValidatorProtocol
+
+    // ARValidatorProtocol
+    @protocol ARValidatorProtocol <NSObject>
+    @optional
+    - (NSString *)errorMessage;
+    @required
+    - (BOOL)validateField:(NSString *)aField ofRecord:(id)aRecord;
+    @end
+    
+    //  Custom validator
+    //  PrefixValidator.h
+    @interface PrefixValidator : NSObject
+        <ARValidatorProtocol>
+    @end
+    //  PrefixValidator.m
+    @implementation AnimalValidator
+    - (NSString *)errorMessage {
+        return @"Invalid prefix";
+    }
+    - (BOOL)validateField:(NSString *)aField ofRecord:(id)aRecord {
+        NSString *aValue = [aRecord valueForKey:aField];
+        BOOL valid = [aValue hasPrefix:@"LOL"];
+        return valid;
+    }
     @end
 
 Validation errors
