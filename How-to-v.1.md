@@ -8,6 +8,21 @@ Open with XCode and build Build_Framework target.
 The ActiveRecord.framework will be located in ~/Products/, this path can be changed in the shell-script in the Settings tab of target.  
 Open your project Settings and add ActiveRecord.framework and sqlite3.0.dylib to Link Binary With Libraries section.  
 
+Or if you use [CocoaPods](http://cocoapods.org/)
+
+    # Podfile
+    ...
+    dependency 'iActiveRecord', '1.0.0'
+    ...
+
+and you should use
+
+    #import "ActiveRecord"
+
+instead
+
+    #import <ActiveRecord/ActiveRecord.h>
+
 # Usage
 
 To create the model you should inherit your model class from ActiveRecord class.  
