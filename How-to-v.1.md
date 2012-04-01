@@ -145,6 +145,17 @@ Just describe new class and implement ARValidatorProtocol
     }
     @end
 
+then add validator to your ActiveRecord implementation
+
+    @implementation User
+    @synthesize name;
+    ...
+    validation_do(
+        validate_field_with_validator(name, PrefixValidator)
+    )
+    ...
+    @end
+
 Validation errors
 
     User *user = [User newRecord];
