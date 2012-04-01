@@ -54,7 +54,7 @@ After describing the model you can start using the framework:
 
 This code creates, retrieves a list and deletes the model.
 
-Note: If you are using CocoaPods, you must include the headers so
+**Note**: If you are using CocoaPods, you must include the headers so
 
     #import "ActiveRecord.h"
 
