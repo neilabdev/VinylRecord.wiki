@@ -12,7 +12,7 @@ Or if you use [CocoaPods](http://cocoapods.org/)
 
     # Podfile
     ...
-    dependency 'iActiveRecord', '1.0.1'
+    dependency 'iActiveRecord', '1.0.2'
     ...
 
 # Usage
