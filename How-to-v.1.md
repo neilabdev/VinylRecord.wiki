@@ -408,6 +408,12 @@ aJoinType - type of join,  may be several options
 aFirstField - a field on which the current model will be join  
 aSecondField - a field on which the aJoinModel will be join  
 
+Joined records can be fetched by sending
+
+    - (NSArray *)fetchJoinedRecords;
+
+message to ARLazyFetcher instance.
+
 # Storage
 
 By default database file has name 'database' and being stored in CachesDirectory, but you can change this by a call at the start of application:
