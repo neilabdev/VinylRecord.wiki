@@ -2,7 +2,7 @@
 
 # Installation  
 
-    git clone git@github.com:AlexDenisov/iActiveRecord.git
+    git clone git://github.com/AlexDenisov/iActiveRecord.git
 
 Open with XCode and build Build_Framework target.  
 The ActiveRecord.framework will be located in ~/Products/, this path can be changed in the shell-script in the Settings tab of target.  
