@@ -1,4 +1,4 @@
-# HowTo, v.1
+# iActiveRecord
 
 # Installation  
 
@@ -12,7 +12,7 @@ Or if you use [CocoaPods](http://cocoapods.org/)
 
     # Podfile
     ...
-    dependency 'iActiveRecord', '1.0.2'
+    dependency 'iActiveRecord', '1.3.0'
     ...
 
 # Usage
@@ -341,6 +341,12 @@ There are several options for 'where' methods:
     - (ARLazyFetcher *)whereField:(NSString *)aField notEqualToValue:(id)aValue;
     - (ARLazyFetcher *)whereField:(NSString *)aField in:(NSArray *)aValues;
     - (ARLazyFetcher *)whereField:(NSString *)aField notIn:(NSArray *)aValues;
+    - (ARLazyFetcher *)whereField:(NSString *)aField like:(NSString *)aPattern;
+    - (ARLazyFetcher *)whereField:(NSString *)aField notLike:(NSString *)aPattern;
+    - (ARLazyFetcher *)whereField:(NSString *)aField between:(id)startValue and:(id)endValue;
+    - (ARLazyFetcher *)where:(NSString *)aFormat, ...;
+
+### Old syntax
 
 In addition, you can use multiple filters at once, linking them with logical operators OR or AND
     
@@ -371,6 +377,31 @@ Relationship HasManyThrough is already use the 'where' filter, so if you want to
     [fetcher setWhereStatement:finalStmt];
     NSArray *projects = [fetcher fetchRecords];
 
+### New syntax
+
+You can use more usable style for filtering
+
+    NSArray *ids = [NSArray arrayWithObjects:
+                   [NSNumber numberWithInt:1],
+                   [NSNumber numberWithInt:15], 
+                   nil];
+    NSString *username = @"john";
+    ARLazyFetcher *fetcher = [User lazyFetcher];
+    [fetcher where:@"'user'.'name' = %@ or 'user'.'id' in %@", 
+                   username, ids, nil];
+    [fetcher orderBy:@"id"];
+    NSArray *records = [fetcher fetchRecords];
+
+New syntax support basic comparisons:
+
+ - =, == - equality
+ - >= - left-hand operand greater or equal then right-hand operand
+ - <= - right-hand operand greater or equal then left-hand operand
+ - > - left-hand operand greater then right-hand operand
+ - < - right-hand operand greater then left-hand operand
+ - !=, <> - operands are not equal
+ - LIKE - pattern matching
+ - BETWEEN %1 AND %2 - records with fields in range (%1,%2)
 
 # Fetch only needed fields
 
