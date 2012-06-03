@@ -400,8 +400,9 @@ New syntax support basic comparisons:
  - > - left-hand operand greater then right-hand operand
  - < - right-hand operand greater then left-hand operand
  - !=, <> - operands are not equal
- - LIKE - pattern matching
- - BETWEEN %1 AND %2 - records with fields in range (%1,%2)
+ - LIKE, NOT LIKE - pattern matching
+ - IN, NOT IN container - records which fields are in container (NSArray, NSSet etc.)
+ - BETWEEN %1 AND %2 - records with fields in range(%1, %2)
 
 # Fetch only needed fields
 
