@@ -149,7 +149,7 @@ Just describe new class and implement ARValidatorProtocol
         <ARValidatorProtocol>
     @end
     //  PrefixValidator.m
-    @implementation AnimalValidator
+    @implementation PrefixValidator
     - (NSString *)errorMessage {
         return @"Invalid prefix";
     }
