@@ -22,7 +22,7 @@ Framework will automatically create a database table using the classes inherited
 
 So based on this code
 
-    #import <iActiveRecord/ActiveRecord.h>
+    #import <ActiveRecord/ActiveRecord.h>
 
     @interface User : ActiveRecord
 
